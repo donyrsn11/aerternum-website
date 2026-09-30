@@ -46,9 +46,41 @@ function akunAwal() {
   };
 }
 
+// ADMIN_RECOVERY_EMAIL juga menambal akun yang SUDAH ada, asal email
+// pemulihannya masih kosong. Ini jalan keluar untuk akun yang dibuat sebelum
+// kolom itu ada: isi variabelnya di Vercel, Redeploy, dan akun itu langsung
+// bisa memakai "Lupa password?" tanpa perlu login lebih dulu.
+//
+// Hanya mengisi yang kosong, TIDAK PERNAH menimpa. Kalau boleh menimpa,
+// variabel yang tertinggal di Vercel bisa diam-diam membelokkan pemulihan
+// akun ke alamat lain, dan pemiliknya tidak akan tahu.
+//
+// Karena itu variabel ini sebaiknya dihapus lagi setelah tugasnya selesai:
+// selama ia terpasang, mengosongkan email pemulihan lewat modul Pengguna akan
+// terisi ulang sendiri pada permintaan berikutnya.
+async function tambalEmailPemulihan(users) {
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const pemulihan = (process.env.ADMIN_RECOVERY_EMAIL || '').trim().toLowerCase();
+  if (!email || !pemulihan) return users;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(pemulihan)) return users;
+
+  const u = users.find(x => x.email === email);
+  if (!u || u.emailPemulihan) return users;   // sudah terisi -> jangan diapa-apakan
+
+  u.emailPemulihan = pemulihan;
+  // Kegagalan menulis tidak boleh mematikan permintaan yang sedang berjalan;
+  // penambalan ini akan dicoba lagi sendiri pada permintaan berikutnya.
+  try {
+    await simpanPengguna(users);
+  } catch (e) {
+    console.error('tambal email pemulihan gagal:', e && e.message);
+  }
+  return users;
+}
+
 export async function daftarPengguna() {
   const isi = await bacaJson(BERKAS_PENGGUNA);
-  if (isi && Array.isArray(isi.users) && isi.users.length) return isi.users;
+  if (isi && Array.isArray(isi.users) && isi.users.length) return tambalEmailPemulihan(isi.users);
   const awal = akunAwal();
   if (!awal) return [];
   await simpanPengguna([awal]);

@@ -165,7 +165,7 @@ Aturan yang berlaku di bagian ini:
 | `RESEND_API_KEY` | kunci API Resend, untuk mengirim email lupa password |
 | `SITUS_URL` | alamat situs, mis. `https://aerternum-legal.com` — dipakai menyusun tautan pemulihan |
 | `EMAIL_PENGIRIM` | opsional — alamat pengirim; bawaannya `Aerternum Legal Partnership <noreply@aerternum-legal.com>` |
-| `ADMIN_RECOVERY_EMAIL` | opsional — email pemulihan untuk akun pertama, dibaca sekali saja bersama `ADMIN_PASSWORD` |
+| `ADMIN_RECOVERY_EMAIL` | opsional — email pemulihan untuk akun `ADMIN_EMAIL`. Mengisi kolom yang **masih kosong**, tidak pernah menimpa yang sudah terisi. Hapus lagi setelah terpakai |
 
 Kalau login bermasalah, buka **`/api/health`** lebih dulu. Halaman itu
 menyebutkan bagian mana yang belum siap tanpa membocorkan nilai apa pun.
@@ -305,12 +305,13 @@ Jangan perbaiki tanpa diminta — daftar ini hanya supaya tidak "ditemukan
 ulang" setiap sesi.
 
 1. **Lupa password hanya berfungsi kalau email pemulihannya sudah diisi.**
-   Sejak fitur lupa password ada, orang yang lupa bisa memulihkan sendiri —
-   tapi hanya kalau kolom **Email pemulihan** di modul Pengguna sudah terisi.
-   Yang kosong tetap bergantung pada orang lain untuk dibuatkan password baru.
-   Maka kebiasaan lama tetap berlaku: **harus selalu ada minimal dua akun
-   dengan `kelolaPengguna`**, dan email pemulihan setiap orang diisi sejak
-   akunnya dibuat.
+   Orang yang lupa bisa memulihkan sendiri, tapi hanya kalau kolom **Email
+   pemulihan** di modul Pengguna sudah terisi. Yang kosong tetap bergantung
+   pada orang lain untuk dibuatkan password baru. Maka kebiasaan ini tetap
+   berlaku: **harus selalu ada minimal dua akun dengan `kelolaPengguna`**, dan
+   email pemulihan setiap orang diisi sejak akunnya dibuat.
+   Untuk akun yang terlanjur kosong dan pemiliknya sudah tidak bisa masuk,
+   jalan keluarnya `ADMIN_RECOVERY_EMAIL` — lihat tabel variabel di atas.
    Akun awal tetap hanya dibuat sekali, saat daftar pengguna masih kosong;
    setelah itu mengubah `ADMIN_PASSWORD` tidak berpengaruh. Jalan darurat
    terakhir: hapus `system/users.json` lewat Manage Blobs di dashboard Vercel —
