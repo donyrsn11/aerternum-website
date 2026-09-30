@@ -39,6 +39,7 @@ function akunAwal() {
     nama: process.env.ADMIN_NAME || 'Dony Renato Naibaho',
     jabatan: process.env.ADMIN_ROLE || 'Partner',
     kelolaPengguna: true,   // penanda internal; tidak pernah ditampilkan
+    emailPemulihan: (process.env.ADMIN_RECOVERY_EMAIL || '').trim().toLowerCase(),
     hash: hashPassword(password),
     dibuatPada: new Date().toISOString(),
     dibuatOleh: 'sistem',
@@ -63,7 +64,7 @@ export async function simpanPengguna(users) {
   });
 }
 
-export async function tambahPengguna({ email, nama, jabatan, kelolaPengguna, password, oleh }) {
+export async function tambahPengguna({ email, nama, jabatan, kelolaPengguna, emailPemulihan, password, oleh }) {
   const users = await daftarPengguna();
   const bersih = String(email).trim().toLowerCase();
   if (users.some(u => u.email === bersih)) {
@@ -76,6 +77,7 @@ export async function tambahPengguna({ email, nama, jabatan, kelolaPengguna, pas
     nama: String(nama).trim(),
     jabatan: String(jabatan || '').trim(),
     kelolaPengguna: !!kelolaPengguna,
+    emailPemulihan: bersihkanEmail(emailPemulihan),
     hash: hashPassword(password),
     dibuatPada: new Date().toISOString(),
     dibuatOleh: oleh,
@@ -83,9 +85,24 @@ export async function tambahPengguna({ email, nama, jabatan, kelolaPengguna, pas
   await simpanPengguna(users);
 }
 
-// Ubah nama, jabatan, dan hak kelola milik satu pengguna. Email tidak ikut
-// diubah karena email adalah identitas akun; untuk ganti email, buat akun baru.
-export async function ubahProfil({ email, nama, jabatan, kelolaPengguna }) {
+// Alamat email pemulihan boleh dikosongkan. Kalau diisi, formatnya diperiksa
+// di sini supaya alamat yang salah ketik tidak diam-diam tersimpan dan baru
+// ketahuan saat orangnya sedang butuh — yaitu saat lupa password.
+function bersihkanEmail(nilai) {
+  const bersih = String(nilai || '').trim().toLowerCase();
+  if (!bersih) return '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(bersih)) {
+    const e = new Error('Format email pemulihan tidak valid');
+    e.status = 400;
+    throw e;
+  }
+  return bersih;
+}
+
+// Ubah nama, jabatan, hak kelola, dan email pemulihan milik satu pengguna.
+// Email login tidak ikut diubah karena itu identitas akun; untuk ganti email,
+// buat akun baru.
+export async function ubahProfil({ email, nama, jabatan, kelolaPengguna, emailPemulihan }) {
   const users = await daftarPengguna();
   const bersih = String(email).trim().toLowerCase();
   const u = users.find(x => x.email === bersih);
@@ -94,6 +111,7 @@ export async function ubahProfil({ email, nama, jabatan, kelolaPengguna }) {
   u.nama = String(nama).trim();
   u.jabatan = String(jabatan || '').trim();
   u.kelolaPengguna = !!kelolaPengguna;
+  u.emailPemulihan = bersihkanEmail(emailPemulihan);
 
   // jangan sampai tidak ada lagi yang bisa mengelola pengguna
   if (!users.some(x => x.kelolaPengguna)) {
@@ -122,6 +140,79 @@ export async function ubahPassword(email, password) {
   if (!u) { const e = new Error('Pengguna tidak ditemukan'); e.status = 404; throw e; }
   u.hash = hashPassword(password);
   await simpanPengguna(users);
+  // Password sudah berganti, jadi tautan pemulihan yang masih beredar untuk
+  // orang ini harus mati — kalau tidak, tautan lama bisa dipakai membatalkan
+  // password yang baru saja dipasang.
+  await batalkanTokenReset(u.email);
+}
+
+// ---------- token pemulihan password ----------
+//
+// Yang tersimpan di sini hanya SIDIK JARI token, bukan tokennya. Token aslinya
+// cuma ada di email penerima. Semua catatan yang kedaluwarsa dibuang setiap
+// kali berkas ini dibaca, jadi daftarnya tidak pernah menumpuk.
+
+const BERKAS_RESET = 'system/resets.json';
+
+async function daftarReset() {
+  const isi = await bacaJson(BERKAS_RESET);
+  const semua = (isi && Array.isArray(isi.tokens)) ? isi.tokens : [];
+  const kini = Date.now();
+  return semua.filter(t => t && t.kedaluwarsa > kini);
+}
+
+async function simpanReset(tokens) {
+  await put(BERKAS_RESET, JSON.stringify({ tokens }, null, 2), {
+    access: 'private',
+    contentType: 'application/json',
+    allowOverwrite: true,
+    addRandomSuffix: false,
+  });
+}
+
+// Catat satu permintaan pemulihan.
+//
+// Mengembalikan false kalau email ini baru saja meminta — pembatas ini menjaga
+// agar kotak masuk seseorang tidak bisa dibanjiri oleh orang yang tahu
+// alamatnya. Permintaan baru selalu membatalkan tautan lama milik orang yang
+// sama, sehingga hanya ada satu tautan hidup per orang.
+export async function catatPermintaanReset({ email, sidik, masaMenit, jedaMenit }) {
+  const tokens = await daftarReset();
+  const kini = Date.now();
+  const bersih = String(email).trim().toLowerCase();
+
+  if (tokens.some(t => t.email === bersih && kini - t.dibuatPada < jedaMenit * 60000)) return false;
+
+  const sisa = tokens.filter(t => t.email !== bersih);
+  sisa.push({ email: bersih, sidik, dibuatPada: kini, kedaluwarsa: kini + masaMenit * 60000 });
+  await simpanReset(sisa);
+  return true;
+}
+
+// Apakah tautan ini masih berlaku? Dipakai untuk memeriksa sebelum formulir
+// password baru ditampilkan, tanpa memakai habis tokennya.
+export async function tokenResetBerlaku(sidik) {
+  return (await daftarReset()).some(t => t.sidik === sidik);
+}
+
+// Pakai tokennya: kembalikan email pemiliknya, lalu hapus supaya tautan yang
+// sama tidak bisa dipakai dua kali.
+export async function pakaiTokenReset(sidik) {
+  const tokens = await daftarReset();
+  const t = tokens.find(x => x.sidik === sidik);
+  if (!t) return null;
+  await simpanReset(tokens.filter(x => x.sidik !== sidik));
+  return t.email;
+}
+
+// Batalkan semua tautan pemulihan milik satu orang. Dipanggil setiap kali
+// password orang itu berubah lewat jalan lain, supaya tautan yang terlanjur
+// dikirim tidak bisa dipakai membatalkan password yang baru saja dipasang.
+export async function batalkanTokenReset(email) {
+  const bersih = String(email).trim().toLowerCase();
+  const tokens = await daftarReset();
+  if (!tokens.some(t => t.email === bersih)) return;
+  await simpanReset(tokens.filter(t => t.email !== bersih));
 }
 
 // ---------- dokumen LKPM ----------

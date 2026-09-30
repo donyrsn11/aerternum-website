@@ -59,7 +59,60 @@
           <div style="font-size:13px;color:#C0212F;margin:4px 0 6px;">{{ loginError }}</div>
         </sc-if>
         <button onClick="{{ doLogin }}" style="{{ loginBtnStyle }}" style-hover="background:#C0212F;">{{ loginBtnLabel }}</button>
-        <div style="margin-top:18px;font-size:12.5px;color:#8A8276;text-align:center;line-height:1.6;">Akses hanya untuk lawyer Aerternum.</div>
+        <div style="margin-top:16px;text-align:center;">
+          <button onClick="{{ doKeLupa }}" style="background:none;border:none;padding:0;font-family:inherit;font-size:13px;font-weight:600;color:#C0212F;cursor:pointer;" style-hover="color:#9A1926;">Lupa password?</button>
+        </div>
+        <div style="margin-top:16px;font-size:12.5px;color:#8A8276;text-align:center;line-height:1.6;">Akses hanya untuk lawyer Aerternum.</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ================= LUPA PASSWORD ================= -->
+<sc-if value="{{ isLupa }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F4F2EC;">
+    <div style="width:420px;max-width:100%;">
+      <div style="text-align:center;margin-bottom:36px;">
+        <a href="/" title="Kembali ke situs Aerternum Legal Partnership" aria-label="Kembali ke situs Aerternum Legal Partnership" style="display:inline-block;transition:opacity .25s ease;" style-hover="opacity:.7;">
+          <img src="assets/logo.png" alt="Aerternum Legal Partnership" style="height:84px;width:auto;display:block;" />
+        </a>
+        <div style="margin-top:18px;font-size:12px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#C0212F;">Internal System</div>
+      </div>
+      <div style="background:#fff;border:1px solid #E4DCCB;border-radius:6px;padding:36px 34px;box-shadow:0 20px 50px rgba(30,23,20,.08);">
+        <div style="font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:600;margin-bottom:10px;">Lupa password</div>
+        <div style="font-size:13.5px;color:#6B6259;line-height:1.65;margin-bottom:22px;">Masukkan email yang Anda pakai untuk masuk. Tautan pembuatan password baru dikirim ke <strong>email pemulihan</strong> yang terdaftar pada akun itu &mdash; bukan ke alamat yang diketik di sini.</div>
+        <label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6259;margin-bottom:7px;">Email</label>
+        <input type="email" value="{{ lupaEmail }}" onChange="{{ setLupaEmail }}" onKeyDown="{{ lupaKey }}" placeholder="nama@aerternum-legal.com" style="width:100%;padding:12px 14px;border:1px solid #D8CFC0;border-radius:4px;font-size:15px;background:#FCFBF8;" />
+        <div style="{{ lupaPesanStyle }}">{{ lupaPesan }}</div>
+        <button onClick="{{ doKirimLupa }}" style="{{ lupaBtnStyle }}" style-hover="background:#C0212F;">{{ lupaBtnLabel }}</button>
+        <button onClick="{{ doKeLogin }}" style="margin-top:16px;width:100%;background:none;border:none;padding:0;font-family:inherit;font-size:13px;font-weight:600;color:#8A8276;cursor:pointer;" style-hover="color:#1E1714;">Kembali ke halaman masuk</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ================= PASANG PASSWORD BARU (dari tautan email) ================= -->
+<sc-if value="{{ isReset }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F4F2EC;">
+    <div style="width:420px;max-width:100%;">
+      <div style="text-align:center;margin-bottom:36px;">
+        <a href="/" title="Kembali ke situs Aerternum Legal Partnership" aria-label="Kembali ke situs Aerternum Legal Partnership" style="display:inline-block;transition:opacity .25s ease;" style-hover="opacity:.7;">
+          <img src="assets/logo.png" alt="Aerternum Legal Partnership" style="height:84px;width:auto;display:block;" />
+        </a>
+        <div style="margin-top:18px;font-size:12px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#C0212F;">Internal System</div>
+      </div>
+      <div style="background:#fff;border:1px solid #E4DCCB;border-radius:6px;padding:36px 34px;box-shadow:0 20px 50px rgba(30,23,20,.08);">
+        <div style="font-family:'Source Serif 4',Georgia,serif;font-size:24px;font-weight:600;margin-bottom:10px;">Password baru</div>
+        <div style="{{ resetFormStyle }}">
+          <div style="font-size:13.5px;color:#6B6259;line-height:1.65;margin-bottom:22px;">Pilih password baru, minimal 12 karakter. Setelah disimpan, password lama langsung tidak berlaku dan tautan ini tidak bisa dipakai lagi.</div>
+          <label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6259;margin-bottom:7px;">Password baru</label>
+          <input type="password" value="{{ rBaru }}" onChange="{{ setRBaru }}" placeholder="minimal 12 karakter" style="width:100%;padding:12px 14px;border:1px solid #D8CFC0;border-radius:4px;font-size:15px;background:#FCFBF8;margin-bottom:16px;" />
+          <label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6259;margin-bottom:7px;">Ulangi password baru</label>
+          <input type="password" value="{{ rUlang }}" onChange="{{ setRUlang }}" onKeyDown="{{ resetKey }}" placeholder="ketik ulang" style="width:100%;padding:12px 14px;border:1px solid #D8CFC0;border-radius:4px;font-size:15px;background:#FCFBF8;" />
+        </div>
+        <div style="{{ resetPesanStyle }}">{{ resetPesan }}</div>
+        <button onClick="{{ doSimpanReset }}" style="{{ resetBtnStyle }}" style-hover="background:#C0212F;">{{ resetBtnLabel }}</button>
+        <button onClick="{{ doKeLogin }}" style="margin-top:16px;width:100%;background:none;border:none;padding:0;font-family:inherit;font-size:13px;font-weight:600;color:#8A8276;cursor:pointer;" style-hover="color:#1E1714;">Kembali ke halaman masuk</button>
       </div>
     </div>
   </div>
@@ -306,6 +359,10 @@
               <label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6259;margin-bottom:7px;">Jabatan</label>
               <input value="{{ fJabatan }}" onChange="{{ setFJabatan }}" placeholder="Associate" style="width:100%;padding:11px 13px;border:1px solid #D8CFC0;border-radius:4px;font-size:14.5px;background:#FCFBF8;" />
             </div>
+            <div>
+              <label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6259;margin-bottom:7px;">Email pemulihan</label>
+              <input type="email" value="{{ fPemulihan }}" onChange="{{ setFPemulihan }}" placeholder="email pribadi" style="width:100%;padding:11px 13px;border:1px solid #D8CFC0;border-radius:4px;font-size:14.5px;background:#FCFBF8;" />
+            </div>
             <div style="display:flex;gap:8px;">
               <button onClick="{{ doTambahPengguna }}" style="{{ tambahBtnStyle }}" style-hover="background:#C0212F;">{{ tambahBtnLabel }}</button>
               <button onClick="{{ doBatalUbah }}" style="{{ batalBtnStyle }}" style-hover="border-color:#1E1714;color:#1E1714;">Batal</button>
@@ -315,6 +372,7 @@
             <input type="checkbox" checked="{{ fKelola }}" onChange="{{ setFKelola }}" style="width:16px;height:16px;cursor:pointer;" />
             Boleh mengelola pengguna lain
           </label>
+          <div style="margin-top:10px;font-size:12.5px;color:#8A8276;line-height:1.6;">Email pemulihan adalah alamat pribadi yang bisa dibuka sendiri oleh yang bersangkutan &mdash; ke sanalah tautan &ldquo;Lupa password&rdquo; dikirim. Boleh dikosongkan, tapi tanpa itu orangnya hanya bisa dibuatkan password baru dari halaman ini.</div>
           <div style="{{ userPesanStyle }}">{{ userPesan }}</div>
           <div style="{{ passBoxStyle }}">
             <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9A6A00;margin-bottom:8px;">Password sementara &mdash; hanya ditampilkan sekali</div>
@@ -330,10 +388,13 @@
           <sc-for list="{{ daftarUser }}" as="u" hint-placeholder-count="2">
             <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 150px 270px;gap:14px;padding:15px 24px;border-top:1px solid #EFE9DD;align-items:center;">
               <span style="font-size:14px;font-weight:600;">{{ u.nama }}</span>
-              <span style="font-size:13.5px;color:#6B6259;word-break:break-all;">{{ u.email }}</span>
+              <span style="font-size:13.5px;color:#6B6259;word-break:break-all;">
+                {{ u.email }}
+                <span style="{{ u.pemulihanStyle }}" title="Email pemulihan">&#9993; {{ u.emailPemulihan }}</span>
+              </span>
               <span style="font-size:13.5px;">{{ u.jabatan }}</span>
               <span style="display:flex;gap:8px;justify-content:flex-end;">
-                <button onClick="{{ doUbahPengguna }}" data-email="{{ u.email }}" data-nama="{{ u.nama }}" data-jabatan="{{ u.jabatanAsli }}" data-kelola="{{ u.kelolaFlag }}" style="{{ miniBtnStyle }}" style-hover="border-color:#1E1714;color:#1E1714;">Ubah</button>
+                <button onClick="{{ doUbahPengguna }}" data-email="{{ u.email }}" data-nama="{{ u.nama }}" data-jabatan="{{ u.jabatanAsli }}" data-kelola="{{ u.kelolaFlag }}" data-pemulihan="{{ u.emailPemulihan }}" style="{{ miniBtnStyle }}" style-hover="border-color:#1E1714;color:#1E1714;">Ubah</button>
                 <button onClick="{{ doResetPassword }}" data-email="{{ u.email }}" style="{{ miniBtnStyle }}" style-hover="border-color:#1E1714;color:#1E1714;">Password baru</button>
                 <button onClick="{{ doHapusPengguna }}" data-email="{{ u.email }}" style="{{ u.hapusStyle }}" style-hover="color:#C0212F;border-color:#C0212F;">Hapus</button>
               </span>
@@ -359,9 +420,12 @@ class Component extends DCLogic {
     view:'memuat', email:'', password:'', loginError:'', sedangLogin:false, lihatPassword:false,
     saya:null, module:'dash', compTab:'lkpm', regQuery:'', regTopic:'Semua', klienQ:'', sekarang: Date.now(),
     dokumen:[], dokPesan:'', dokPesanBuruk:false,
-    daftarUser:[], fNama:'', fEmail:'', fJabatan:'', fKelola:false,
+    daftarUser:[], fNama:'', fEmail:'', fJabatan:'', fKelola:false, fPemulihan:'',
     sedangTambah:false, userPesan:'', userPesanBuruk:false, passBaru:'', editEmail:'',
     pLama:'', pBaru:'', pUlang:'', sedangGanti:false, passPesan:'', passPesanBuruk:false,
+    lupaEmail:'', lupaPesan:'', lupaPesanBuruk:false, sedangLupa:false,
+    resetToken:'', resetSiap:false, rBaru:'', rUlang:'',
+    resetPesan:'', resetPesanBuruk:false, sedangReset:false,
   };
 
   REGS = [
@@ -417,6 +481,23 @@ class Component extends DCLogic {
   componentDidMount() {
     // Jam di Dashboard berdetak setiap detik.
     this._jam = setInterval(() => this.setState({ sekarang: Date.now() }), 1000);
+
+    // Tautan dari email pemulihan dibuka sebagai /internal?reset=<token>.
+    // Token langsung dicabut dari alamat dan hanya disimpan di memori halaman,
+    // supaya tidak tertinggal di riwayat peramban atau ikut tersalin saat
+    // alamatnya dibagikan ke orang lain.
+    const token = new URLSearchParams(window.location.search).get('reset');
+    if (token) {
+      window.history.replaceState(null, '', window.location.pathname);
+      this.setState({ view:'reset', resetToken:token, resetPesan:'Memeriksa tautan\u2026', resetPesanBuruk:false });
+      this.api('/api/reset-password', {
+        method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ token }),
+      })
+        .then(() => this.setState({ resetSiap:true, resetPesan:'' }))
+        .catch(e => this.setState({ resetSiap:false, resetPesan:e.message, resetPesanBuruk:true }));
+      return;
+    }
 
     // Yang menentukan sudah login atau belum adalah server, lewat cookie sesi
     // bertanda tangan. Tidak ada lagi penanda di browser yang bisa dipalsukan.
@@ -573,8 +654,46 @@ class Component extends DCLogic {
     const today = kini.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
     const jam = kini.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
 
+    const TOMBOL = 'width:100%;margin-top:14px;background:#1E1714;color:#F4F2EC;border:none;border-radius:30px;padding:14px;font-size:15px;font-weight:700;';
+    const pesanStyle = (isi, buruk, atas) => isi
+      ? 'margin:' + atas + ' 0 0;font-size:13px;font-weight:600;line-height:1.6;color:' + (buruk ? '#C0212F' : '#33691E') + ';'
+      : 'display:none;';
+
     return {
       isLogin: view === 'login', isApp,
+      isLupa: view === 'lupa', isReset: view === 'reset',
+
+      // ----- lupa password -----
+      doKeLupa: () => this.setState({ view:'lupa', lupaEmail:this.state.email, lupaPesan:'', loginError:'' }),
+      doKeLogin: () => this.setState({
+        view:'login', loginError:'', lupaPesan:'', lupaEmail:'',
+        resetPesan:'', rBaru:'', rUlang:'', resetToken:'', resetSiap:false,
+      }),
+      lupaEmail: this.state.lupaEmail,
+      setLupaEmail: e => this.setState({ lupaEmail: e.target.value }),
+      lupaKey: e => { if (e.key === 'Enter') this.kirimLupa(); },
+      doKirimLupa: () => this.kirimLupa(),
+      lupaPesan: this.state.lupaPesan,
+      lupaPesanStyle: pesanStyle(this.state.lupaPesan, this.state.lupaPesanBuruk, '14px'),
+      lupaBtnLabel: this.state.sedangLupa ? 'Mengirim\u2026' : 'Kirim tautan',
+      lupaBtnStyle: TOMBOL + (this.state.sedangLupa ? 'opacity:.6;cursor:default;' : 'cursor:pointer;'),
+
+      // ----- pasang password baru dari tautan email -----
+      rBaru: this.state.rBaru, rUlang: this.state.rUlang,
+      setRBaru: e => this.setState({ rBaru: e.target.value }),
+      setRUlang: e => this.setState({ rUlang: e.target.value }),
+      resetKey: e => { if (e.key === 'Enter') this.simpanReset(); },
+      doSimpanReset: () => this.simpanReset(),
+      // Selama tautannya belum tentu sah, kolom password tidak ditampilkan —
+      // supaya tidak ada yang mengetik password baru lalu ditolak percuma.
+      resetFormStyle: this.state.resetSiap ? '' : 'display:none;',
+      resetPesan: this.state.resetPesan,
+      resetPesanStyle: pesanStyle(this.state.resetPesan, this.state.resetPesanBuruk, '0'),
+      resetBtnLabel: this.state.sedangReset ? 'Menyimpan\u2026' : 'Simpan password baru',
+      resetBtnStyle: this.state.resetSiap
+        ? TOMBOL + (this.state.sedangReset ? 'opacity:.6;cursor:default;' : 'cursor:pointer;')
+        : 'display:none;',
+
       email: this.state.email, password: this.state.password, loginError: this.state.loginError,
       setEmail: e => this.setState({ email: e.target.value }),
       setPassword: e => this.setState({ password: e.target.value }),
@@ -651,7 +770,9 @@ class Component extends DCLogic {
         ? 'margin-top:14px;font-size:13px;font-weight:600;color:' + (this.state.dokPesanBuruk ? '#C0212F' : '#33691E') + ';'
         : 'display:none;',
 
-      fNama: this.state.fNama, fEmail: this.state.fEmail, fJabatan: this.state.fJabatan, fKelola: this.state.fKelola,
+      fNama: this.state.fNama, fEmail: this.state.fEmail, fJabatan: this.state.fJabatan,
+      fKelola: this.state.fKelola, fPemulihan: this.state.fPemulihan,
+      setFPemulihan: e => this.setState({ fPemulihan: e.target.value }),
       setFNama: e => this.setState({ fNama: e.target.value }),
       setFEmail: e => this.setState({ fEmail: e.target.value }),
       setFJabatan: e => this.setState({ fJabatan: e.target.value }),
@@ -677,6 +798,10 @@ class Component extends DCLogic {
         nama: u.nama, email: u.email, jabatan: u.jabatan || '\u2014',
         // nilai mentah untuk mengisi formulir saat tombol Ubah ditekan
         jabatanAsli: u.jabatan || '', kelolaFlag: u.kelolaPengguna ? '1' : '',
+        emailPemulihan: u.emailPemulihan || '',
+        pemulihanStyle: u.emailPemulihan
+          ? 'display:block;margin-top:3px;font-size:12px;color:#8A8276;'
+          : 'display:none;',
         // akun sendiri tidak boleh dihapus dari layar ini
         hapusStyle: (saya && u.email === saya.email) ? 'display:none;' : miniBtnStyle,
       })),
@@ -730,6 +855,49 @@ class Component extends DCLogic {
         view:'login', saya:null, password:'', dokumen:[], daftarUser:[],
         passBaru:'', userPesan:'', dokPesan:'',
       }));
+  }
+
+  // ---------- lupa password ----------
+
+  kirimLupa() {
+    if (this.state.sedangLupa) return;
+    if (!this.state.lupaEmail.trim()) {
+      this.setState({ lupaPesan:'Email wajib diisi.', lupaPesanBuruk:true });
+      return;
+    }
+    this.setState({ sedangLupa:true, lupaPesan:'' });
+    this.api('/api/lupa-password', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ email: this.state.lupaEmail }),
+    })
+      // Jawaban server sengaja selalu sama, terdaftar maupun tidak. Jadi di
+      // sini pun tidak ada cabang "ketemu" atau "tidak ketemu".
+      .then(d => this.setState({ sedangLupa:false, lupaPesan:d.pesan, lupaPesanBuruk:false }))
+      .catch(e => this.setState({ sedangLupa:false, lupaPesan:e.message, lupaPesanBuruk:true }));
+  }
+
+  simpanReset() {
+    if (this.state.sedangReset || !this.state.resetSiap) return;
+    const { rBaru, rUlang, resetToken } = this.state;
+    if (rBaru !== rUlang) {
+      this.setState({ resetPesan:'Ulangan password baru tidak sama.', resetPesanBuruk:true });
+      return;
+    }
+    if (rBaru.length < 12) {
+      this.setState({ resetPesan:'Password baru minimal 12 karakter.', resetPesanBuruk:true });
+      return;
+    }
+    this.setState({ sedangReset:true, resetPesan:'' });
+    this.api('/api/reset-password', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ token: resetToken, baru: rBaru }),
+    })
+      .then(() => this.setState({
+        sedangReset:false, resetSiap:false, resetToken:'', rBaru:'', rUlang:'',
+        resetPesan:'Password berhasil diganti. Silakan masuk dengan password yang baru.',
+        resetPesanBuruk:false,
+      }))
+      .catch(e => this.setState({ sedangReset:false, resetPesan:e.message, resetPesanBuruk:true }));
   }
 
   // ---------- dokumen LKPM ----------
@@ -816,7 +984,7 @@ class Component extends DCLogic {
   // perubahan pada pengguna yang sedang dibuka lewat tombol Ubah.
   simpanPengguna() {
     if (this.state.sedangTambah) return;
-    const { fNama, fEmail, fJabatan, fKelola, editEmail } = this.state;
+    const { fNama, fEmail, fJabatan, fKelola, fPemulihan, editEmail } = this.state;
     if (!fNama.trim() || !fEmail.trim()) {
       this.setState({ userPesan:'Nama dan email wajib diisi.', userPesanBuruk:true, passBaru:'' });
       return;
@@ -828,12 +996,13 @@ class Component extends DCLogic {
       headers:{ 'Content-Type':'application/json' },
       body: JSON.stringify({
         aksi: mengubah ? 'ubah' : 'tambah',
-        nama:fNama, email: mengubah ? editEmail : fEmail, jabatan:fJabatan, kelolaPengguna:fKelola,
+        nama:fNama, email: mengubah ? editEmail : fEmail, jabatan:fJabatan,
+        kelolaPengguna:fKelola, emailPemulihan:fPemulihan,
       }),
     })
       .then(d => {
         this.setState({
-          sedangTambah:false, editEmail:'', fNama:'', fEmail:'', fJabatan:'', fKelola:false,
+          sedangTambah:false, editEmail:'', fNama:'', fEmail:'', fJabatan:'', fKelola:false, fPemulihan:'',
           passBaru: mengubah ? '' : d.password,
           userPesan: mengubah
             ? 'Data ' + d.email + ' berhasil diperbarui.'
@@ -852,13 +1021,13 @@ class Component extends DCLogic {
   mulaiUbah(d) {
     this.setState({
       editEmail: d.email, fNama: d.nama || '', fEmail: d.email,
-      fJabatan: d.jabatan || '', fKelola: d.kelola === '1',
+      fJabatan: d.jabatan || '', fKelola: d.kelola === '1', fPemulihan: d.pemulihan || '',
       userPesan:'', passBaru:'',
     });
   }
 
   batalUbah() {
-    this.setState({ editEmail:'', fNama:'', fEmail:'', fJabatan:'', fKelola:false, userPesan:'', passBaru:'' });
+    this.setState({ editEmail:'', fNama:'', fEmail:'', fJabatan:'', fKelola:false, fPemulihan:'', userPesan:'', passBaru:'' });
   }
 
   resetPassword(email) {

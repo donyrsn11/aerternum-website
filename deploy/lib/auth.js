@@ -41,6 +41,24 @@ export function passwordAcak(panjang = 14) {
   return out;
 }
 
+// ---------- token pemulihan password ----------
+
+// Token pemulihan dikirim lewat email, jadi harus tidak bisa ditebak sama
+// sekali: 32 byte acak dari sumber acak kriptografis.
+export function tokenAcak() {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+// Yang disimpan di server hanyalah sidik jari token ini, bukan tokennya.
+// Jadi seandainya isi penyimpanan terbaca orang lain, token di dalamnya tetap
+// tidak bisa dipakai — persis alasan password disimpan sebagai hash.
+//
+// Cukup SHA-256 tanpa penguatan, tidak seperti password: token ini acak penuh
+// dan hanya hidup 30 menit, jadi tidak ada yang bisa ditebak dari kamus.
+export function sidikToken(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
 // ---------- sesi ----------
 
 // Kunci penanda tangan cookie sesi.

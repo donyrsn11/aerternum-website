@@ -2,7 +2,7 @@
 //
 //   GET                      daftar pengguna (tanpa hash)
 //   POST   {aksi:'tambah'}   tambah pengguna, server yang membuatkan password
-//   POST   {aksi:'ubah'}     ubah nama, jabatan, dan hak kelola
+//   POST   {aksi:'ubah'}     ubah nama, jabatan, hak kelola, email pemulihan
 //   POST   {aksi:'reset'}    buat password baru untuk satu pengguna
 //   POST   {aksi:'hapus'}    hapus pengguna
 //
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'Metode tidak didukung' });
 
-    const { aksi, email, nama, jabatan, kelolaPengguna } = badan(req);
+    const { aksi, email, nama, jabatan, kelolaPengguna, emailPemulihan } = badan(req);
 
     if (aksi === 'tambah') {
       if (!email || !nama) return res.status(400).json({ error: 'Nama dan email wajib diisi' });
@@ -33,13 +33,13 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Format email tidak valid' });
       }
       const password = passwordAcak();
-      await tambahPengguna({ email, nama, jabatan, kelolaPengguna, password, oleh: saya.email });
+      await tambahPengguna({ email, nama, jabatan, kelolaPengguna, emailPemulihan, password, oleh: saya.email });
       return res.status(200).json({ ok: true, email: String(email).trim().toLowerCase(), password });
     }
 
     if (aksi === 'ubah') {
       if (!email || !nama) return res.status(400).json({ error: 'Nama dan email wajib diisi' });
-      await ubahProfil({ email, nama, jabatan, kelolaPengguna });
+      await ubahProfil({ email, nama, jabatan, kelolaPengguna, emailPemulihan });
       return res.status(200).json({ ok: true, email: String(email).trim().toLowerCase() });
     }
 

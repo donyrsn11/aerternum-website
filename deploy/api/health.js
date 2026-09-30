@@ -7,6 +7,7 @@
 
 import { list } from '@vercel/blob';
 import { sesiSiap } from '../lib/auth.js';
+import { emailSiap, alamatSitus } from '../lib/email.js';
 
 const PANJANG_ADMIN_PASSWORD = 12;
 
@@ -33,6 +34,16 @@ export default async function handler(req, res) {
       ? 'siap (memakai SESSION_SECRET)'
       : 'siap (diturunkan dari token penyimpanan)';
 
+  // Pengiriman email hanya dipakai oleh fitur lupa password. Tanpa ini sisa
+  // sistem tetap jalan, jadi statusnya dilaporkan terpisah dan tidak ikut
+  // membuat seluruh pemeriksaan gagal.
+  const situs = alamatSitus();
+  const lupaPassword = !emailSiap()
+    ? 'BELUM SIAP (isi RESEND_API_KEY)'
+    : !situs
+      ? 'BELUM SIAP (isi SITUS_URL)'
+      : 'siap';
+
   // Uji sambungan ke penyimpanan, sekaligus melihat apakah akun sudah terbentuk.
   let penyimpanan = 'tidak diuji';
   let akunSudahDibuat = null;
@@ -54,6 +65,7 @@ export default async function handler(req, res) {
   }
   if (penyimpanan.startsWith('GAGAL')) langkah.push('Penyimpanan Blob belum tersambung — periksa BLOB_READ_WRITE_TOKEN, lalu Redeploy');
   if (!sesi.startsWith('siap')) langkah.push('Penandatanganan sesi belum siap — isi SESSION_SECRET atau sambungkan penyimpanan Blob');
+  if (!lupaPassword.startsWith('siap')) langkah.push('Fitur lupa password belum aktif \u2014 ' + lupaPassword.toLowerCase());
   if (!langkah.length && !akunSudahDibuat) langkah.push('Konfigurasi lengkap. Akun dibuat otomatis saat login pertama.');
   if (!langkah.length && akunSudahDibuat) langkah.push('Konfigurasi lengkap dan akun sudah ada. Login seharusnya berhasil.');
 
@@ -63,6 +75,7 @@ export default async function handler(req, res) {
     variabel: periksa,
     sesi,
     penyimpanan,
+    lupaPassword,
     akunSudahDibuat,
     langkahBerikutnya: langkah,
     catatan: 'Halaman ini tidak menampilkan nilai variabel apa pun.',

@@ -80,6 +80,10 @@ dengan salah satunya, hentikan dan tanyakan dulu.
    tidak ada React di sisi server, tidak ada bundler, tidak ada framework.
    Pertahankan begitu. Kode server memakai modul bawaan Node (`node:crypto`)
    untuk hash password dan tanda tangan sesi, dan itu memang disengaja.
+   Pengiriman email lupa password lewat Resend juga **tidak** menambah
+   dependensi: Resend dipanggil sebagai HTTP biasa dengan `fetch` bawaan di
+   `deploy/lib/email.js`. Kalau kelak ganti layanan email, cukup berkas itu
+   yang diubah — jangan memasang SDK-nya.
 
 6. **Jangan commit rahasia.** API key, token, password, isi `.env` — tidak
    pernah masuk repo. Semua rahasia tinggal di Environment Variables milik
@@ -123,6 +127,9 @@ tempat menyimpan dokumen LKPM.
 | `deploy/api/users.js` | modul Pengguna, hanya untuk akun berpenanda `kelolaPengguna` |
 | `deploy/api/documents.js` | unggah, unduh, hapus dokumen LKPM |
 | `deploy/api/health.js` | pemeriksaan konfigurasi, tidak menampilkan nilai rahasia |
+| `deploy/api/lupa-password.js` | kirim tautan pemulihan ke email pemulihan |
+| `deploy/api/reset-password.js` | pasang password baru dari tautan, tanpa login |
+| `deploy/lib/email.js` | kirim email lewat Resend, dipanggil langsung dengan `fetch` |
 
 Aturan yang berlaku di bagian ini:
 
@@ -132,7 +139,17 @@ Aturan yang berlaku di bagian ini:
 - **Hash password tidak boleh keluar dari server.** Setiap respons yang memuat
   data pengguna harus membuang field `hash` lebih dulu.
 - **Identitas diambil dari cookie sesi, bukan dari isian di halaman.** Ini yang
-  mencegah seseorang mengganti password milik orang lain.
+  mencegah seseorang mengganti password milik orang lain. Pada jalur lupa
+  password yang memang tanpa login, penggantinya adalah token: identitas
+  diambil dari catatan token di server, tidak pernah dari isian di halaman.
+- **Token pemulihan disimpan sebagai sidik jari (SHA-256), bukan aslinya.**
+  Berlaku 30 menit, sekali pakai, dan mati sendiri begitu password berubah
+  lewat jalan lain. Alamat tautan diambil dari `SITUS_URL`, **tidak pernah**
+  dari header `Host` — header itu bisa dipalsukan dan tautan pemulihan akan
+  terkirim ke situs orang lain.
+- **Jawaban `/api/lupa-password` selalu sama persis**, terdaftar maupun tidak.
+  Jangan pernah dibuat berbeda: perbedaan sekecil apa pun mengubah halaman itu
+  jadi alat untuk memeriksa siapa saja yang punya akses.
 - Penanda `kelolaPengguna` adalah penanda internal. **Jangan pernah
   ditampilkan sebagai jabatan di layar.** Jabatan yang tampil adalah jabatan
   sebenarnya, misalnya "Partner".
@@ -145,6 +162,10 @@ Aturan yang berlaku di bagian ini:
 | `ADMIN_EMAIL` | email akun pertama |
 | `ADMIN_PASSWORD` | password akun pertama, **hanya dibaca sekali** saat daftar pengguna masih kosong |
 | `SESSION_SECRET` | opsional — kalau kosong, kunci sesi diturunkan dari token Blob |
+| `RESEND_API_KEY` | kunci API Resend, untuk mengirim email lupa password |
+| `SITUS_URL` | alamat situs, mis. `https://aerternum-legal.com` — dipakai menyusun tautan pemulihan |
+| `EMAIL_PENGIRIM` | opsional — alamat pengirim; bawaannya `Aerternum Legal Partnership <noreply@aerternum-legal.com>` |
+| `ADMIN_RECOVERY_EMAIL` | opsional — email pemulihan untuk akun pertama, dibaca sekali saja bersama `ADMIN_PASSWORD` |
 
 Kalau login bermasalah, buka **`/api/health`** lebih dulu. Halaman itu
 menyebutkan bagian mana yang belum siap tanpa membocorkan nilai apa pun.
@@ -283,13 +304,17 @@ lewati.
 Jangan perbaiki tanpa diminta — daftar ini hanya supaya tidak "ditemukan
 ulang" setiap sesi.
 
-1. **Belum ada jalan keluar kalau pemegang hak kelola lupa password.** Akun
-   awal hanya dibuat sekali, saat daftar pengguna masih kosong; setelah itu
-   mengubah `ADMIN_PASSWORD` tidak berpengaruh. Penawarnya bukan kode,
-   melainkan kebiasaan: **harus selalu ada minimal dua akun dengan
-   `kelolaPengguna`**, supaya bisa saling membuatkan password baru.
-   Jalan darurat terakhir: hapus `system/users.json` lewat Manage Blobs di
-   dashboard Vercel — tapi itu menghapus **seluruh** pengguna.
+1. **Lupa password hanya berfungsi kalau email pemulihannya sudah diisi.**
+   Sejak fitur lupa password ada, orang yang lupa bisa memulihkan sendiri —
+   tapi hanya kalau kolom **Email pemulihan** di modul Pengguna sudah terisi.
+   Yang kosong tetap bergantung pada orang lain untuk dibuatkan password baru.
+   Maka kebiasaan lama tetap berlaku: **harus selalu ada minimal dua akun
+   dengan `kelolaPengguna`**, dan email pemulihan setiap orang diisi sejak
+   akunnya dibuat.
+   Akun awal tetap hanya dibuat sekali, saat daftar pengguna masih kosong;
+   setelah itu mengubah `ADMIN_PASSWORD` tidak berpengaruh. Jalan darurat
+   terakhir: hapus `system/users.json` lewat Manage Blobs di dashboard Vercel —
+   tapi itu menghapus **seluruh** pengguna.
 2. **`LKPM_YEAR` di `internal.html` harus diganti manual setiap awal tahun.**
    Satu angka, dan seluruh tanggal jatuh tempo ikut menyesuaikan. Sengaja
    tidak dibuat mengikuti jam komputer, karena data status di tabel masih
@@ -310,3 +335,6 @@ Dicatat supaya tidak dikira masih jadi masalah.
 - **`404.html` kembaran `index.html`** — berkasnya dihapus, jadi tidak ada
   lagi dua berkas 424 KB yang harus dijaga tetap sinkron.
 - **`Website sesuai dokumen.zip`** — dihapus dari working tree.
+- **Tidak ada jalan pulih sendiri kalau lupa password** — sudah ada sejak
+  fitur lupa password ditambahkan. Tautan dikirim ke email pemulihan, berlaku
+  30 menit, sekali pakai.
