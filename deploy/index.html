@@ -281,7 +281,7 @@
         
         <span style="font-weight:600;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:#E3C9A0;">{{ t.team.kicker }}</span>
       </div>
-      <h1 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:clamp(36px,5vw,62px);line-height:1.06;letter-spacing:-.01em;margin:0 0 18px;text-shadow:0 2px 24px rgba(0,0,0,.45);">{{ t.team.title }}</h1>
+      <h1 style="font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:clamp(36px,5vw,62px);line-height:1.06;letter-spacing:-.01em;margin:0 0 18px;text-shadow:0 2px 24px rgba(0,0,0,.45);">{{ teamHeroTitle }}</h1>
       <p style="font-size:17px;line-height:1.7;color:#EDE6DA;max-width:66ch;margin:0;text-shadow:0 1px 14px rgba(0,0,0,.5);">{{ t.team.intro }}</p>
     </div>
   </section>
@@ -290,7 +290,7 @@
       <div style="display:flex;flex-direction:column;gap:64px;">
         <sc-for list="{{ teamGroups }}" as="g" hint-placeholder-count="2">
           <div>
-            <div id="{{ g.anchorId }}" style="display:flex;align-items:center;gap:16px;margin:0 0 28px;scroll-margin-top:128px;">
+            <div id="{{ g.anchorId }}" style="{{ g.judulStyle }}">
               <span style="font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(24px,3vw,34px);letter-spacing:-.01em;color:#1E1714;">{{ g.label }}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,300px));gap:20px;">
@@ -1173,6 +1173,8 @@ class Component extends DCLogic {
     home:    { path: '/' },
     services:{ path: '/practice-areas' },
     team:    { path: '/our-team' },
+    counsels:{ path: '/our-team/counsels' },
+    partners:{ path: '/our-team/partners' },
     clients: { path: '/clients' },
     news:    { path: '/insights' },
     careers: { path: '/careers' },
@@ -1246,11 +1248,27 @@ class Component extends DCLogic {
     const buildCareerIcon = (i, size) => R('svg', { width:size, height:size, viewBox:'0 0 24 24', fill:'none', stroke:'#DD3B49', strokeWidth:1.7, strokeLinecap:'round', strokeLinejoin:'round' }, (CAREER_ICON_PATHS[i]||[]).map((p,k)=>R(p.t,{key:k,...p.a})));
     const team = this.TEAM[lang];
     const teamIndexed = team.map((p, i) => ({ ...p, idx: i }));
-    const teamGroups = [
+    // Satu rangkaian markup melayani tiga alamat: /our-team menampilkan kedua
+    // kelompok, /our-team/counsels dan /our-team/partners hanya satu kelompok.
+    // Nomor urut idx diambil dari daftar penuh, jadi modal profil tetap menunjuk
+    // orang yang benar walau daftarnya disaring.
+    const semuaGrup = [
       { key:'Counsel', anchorId:'tim-counsel', label: lang === 'id' ? 'Counsel' : 'Counsels', members: teamIndexed.filter(p => p.role !== 'Partner') },
       { key:'Partner', anchorId:'tim-partner', label: lang === 'id' ? 'Partner' : 'Partners', members: teamIndexed.filter(p => p.role === 'Partner') },
     ].filter(g => g.members.length);
     const page = this.state.page;
+    const grupHalaman = page === 'counsels' ? 'Counsel' : page === 'partners' ? 'Partner' : '';
+    const teamGroups = grupHalaman ? semuaGrup.filter(g => g.key === grupHalaman) : semuaGrup;
+    // Di halaman satu kelompok, judul kelompok tidak perlu diulang di badan
+    // halaman karena sudah jadi judul besar di bagian atas.
+    const sembunyikanJudulGrup = !!grupHalaman;
+    const grupAktif = semuaGrup.find(g => g.key === grupHalaman);
+    const teamHeroTitle = grupAktif ? grupAktif.label : t.team.title;
+    teamGroups.forEach(g => {
+      g.judulStyle = sembunyikanJudulGrup
+        ? 'display:none;'
+        : 'display:flex;align-items:center;gap:16px;margin:0 0 28px;scroll-margin-top:128px;';
+    });
     const navOpen = this.state.navOpen;
     const heroVideoUrl = (this.props.heroVideoUrl || '').trim();
 
@@ -1262,8 +1280,8 @@ class Component extends DCLogic {
       { page:'home', anchor:'about', en:'About', id:'Tentang' },
       { page:'services', anchor:'', en:'Services', id:'Layanan' },
       { page:'team', anchor:'', en:'Teams', id:'Tim', children:[
-        { page:'team', anchor:'tim-counsel', en:'Counsels', id:'Counsel' },
-        { page:'team', anchor:'tim-partner', en:'Partners', id:'Partner' },
+        { page:'counsels', anchor:'', en:'Counsels', id:'Counsel' },
+        { page:'partners', anchor:'', en:'Partners', id:'Partner' },
       ]},
       { page:'clients', anchor:'', en:'Clients', id:'Klien', children:[
         { page:'clients', anchor:'', en:'Clients', id:'Klien' },
@@ -1400,7 +1418,7 @@ class Component extends DCLogic {
       .filter(n => activeTopic === 'All' || n.topic === activeTopic);
 
     return {
-      t, lang, nav, navMobile, navLeft, navRight, whyList,
+      t, lang, nav, navMobile, navLeft, navRight, whyList, teamHeroTitle,
       services: services.map((s,i) => ({ ...s, icon: buildIcon(i, 30) })),
       team: team.map(p => ({ ...p })), teamGroups,
       clientList: this.CLIENTS,
@@ -1416,7 +1434,8 @@ class Component extends DCLogic {
 
       onHero, notOnHero: !onHero,
 
-      pageHome: page==='home', pageServices: page==='services', pageTeam: page==='team',
+      pageHome: page==='home', pageServices: page==='services',
+      pageTeam: page==='team' || page==='counsels' || page==='partners',
       pageClients: page==='clients', pageNews: page==='news', pageCareers: page==='careers', pageContact: page==='contact',
       go: this.go, goContactFromModal: this.goContactFromModal,
 

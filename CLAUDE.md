@@ -11,7 +11,7 @@ Pembacanya: UKM lokal dan investor asing yang mencari penasihat hukum di
 Indonesia. Isinya profil firma, bidang praktik, profil lawyer, daftar klien,
 artikel hukum, lowongan, dan formulir kontak.
 
-**Situs ini punya 7 halaman**, semuanya dilayani oleh satu file
+**Situs ini punya 9 halaman**, semuanya dilayani oleh satu file
 `deploy/index.html` (aplikasi satu halaman / SPA — perpindahan halaman
 dikerjakan JavaScript, bukan oleh file HTML terpisah):
 
@@ -20,10 +20,18 @@ dikerjakan JavaScript, bukan oleh file HTML terpisah):
 | Home | `/` |
 | Practice Areas | `/practice-areas` |
 | Our Team | `/our-team` |
+| Counsels | `/our-team/counsels` |
+| Partners | `/our-team/partners` |
 | Clients | `/clients` |
 | Insights | `/insights` |
 | Careers | `/careers` |
 | Contact | `/contact` |
+
+Tiga halaman tim memakai **satu rangkaian markup yang sama** (`pageTeam`).
+`/our-team` menampilkan kedua kelompok; dua alamat di bawahnya menyaring
+satu kelompok saja dan memakai nama kelompok sebagai judul besar halaman.
+Baris menu memunculkan Counsels dan Partners sebagai turunan **Teams**, dan
+Law Insights sebagai turunan **Clients**.
 
 Ada satu halaman lagi di luar SPA: `deploy/internal.html` (`/internal`) —
 portal internal dengan halaman login sendiri.
