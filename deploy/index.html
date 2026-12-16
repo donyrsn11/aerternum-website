@@ -93,7 +93,7 @@
 
 <!-- ============ HEADER ============ -->
 <header style="{{ headerStyle }}">
-  <div style="max-width:1320px;margin:0 auto;padding:8px 30px 0;height:112px;display:flex;align-items:center;gap:24px;">
+  <div style="max-width:1320px;margin:0 auto;padding:8px 30px 0;height:112px;display:flex;align-items:center;gap:12px;">
     <a href="#" onClick="{{ go }}" data-page="home" style="display:flex;align-items:center;text-decoration:none;flex-shrink:0;margin-right:auto;">
       <sc-if value="{{ onHero }}" hint-placeholder-val="{{ true }}"><img src="assets/logo-white.png" alt="Aerternum Legal Partnership" style="height:68px;width:auto;display:block;"></sc-if>
       <sc-if value="{{ notOnHero }}" hint-placeholder-val="{{ false }}"><img src="assets/logo.png" alt="Aerternum Legal Partnership" style="height:68px;width:auto;display:block;"></sc-if>
@@ -1363,7 +1363,7 @@ class Component extends DCLogic {
     // memberi jarak lega dari butir menu terakhir, Contact.
     const loginLinkStyle = 'display:inline-flex;align-items:center;text-decoration:none;'
       + 'font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;'
-      + 'padding:13px 28px;border-radius:30px;margin-left:36px;'  // 13, bukan 14: garis tepi 1px menambah tinggi
+      + 'padding:13px 26px;border-radius:30px;margin-left:48px;'  // 13, bukan 14: garis tepi 1px menambah tinggi
       + 'border:1px solid ' + (onHero ? 'rgba(255,255,255,.80)' : '#D8CFC0') + ';'
       // Putih di kedua keadaan, termasuk di atas foto hero, supaya terbaca
       // sepasang dengan tombol merah "Let's Talk" di sebelahnya.
@@ -1373,7 +1373,7 @@ class Component extends DCLogic {
       + 'color:#26221F;transition:background .2s,border-color .2s,color .2s;';
 
     const searchBtnStyle = 'display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:'+navColor+';padding:4px;transition:color .2s;';
-    const talkBtnStyle = 'background:'+(onHero ? '#DD3B49' : '#DD3B49')+';color:#F4F2EC;padding:14px 30px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;margin-left:12px;transition:background .2s;';
+    const talkBtnStyle = 'background:'+(onHero ? '#DD3B49' : '#DD3B49')+';color:#F4F2EC;padding:14px 31px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
 
     // ----- search index -----
     const idx = [];
