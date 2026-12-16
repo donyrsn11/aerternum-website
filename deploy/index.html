@@ -62,6 +62,10 @@
   .alp-svc-card:hover .alp-arrow { transform: translateX(6px); }
   .alp-talkbtn { transition: background .25s ease, transform .25s ease, box-shadow .25s ease; }
   .alp-talkbtn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(221,59,73,.32); }
+  /* Login memakai pola yang sama, hanya warna bayangannya mengikuti warnanya
+     sendiri yang gelap, bukan merah. */
+  .alp-loginbtn { transition: background .25s ease, transform .25s ease, box-shadow .25s ease; }
+  .alp-loginbtn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(30,23,20,.38); }
   .alp-vm { position:relative; padding:4px 0 6px 30px; transition: transform .5s cubic-bezier(.16,.84,.32,1); }
   .alp-vm::before { content:''; position:absolute; left:0; top:4px; bottom:6px; width:2px; background:linear-gradient(#DD3B49, rgba(221,59,73,.4)); transform:scaleY(var(--vm-draw,0)); transform-origin:top; transition: transform 1s cubic-bezier(.16,.84,.32,1) .12s, width .45s ease, background .45s ease; }
   .alp-vm:hover::before { width:3px; background:linear-gradient(#DD3B49, rgba(221,59,73,.6)); }
@@ -110,8 +114,11 @@
         </div>
       </sc-for>
     </nav>
-    <a href="/internal.html" data-internal-link="" class="alp-desktop-nav" style="{{ loginLinkStyle }}" style-hover="border-color:#DD3B49;color:#DD3B49;">{{ t.footer.login }}</a>
-    <button onClick="{{ toggleTalk }}" class="alp-cta-desktop alp-talkbtn" style="{{ talkBtnStyle }}">{{ t.navCta }}</button>
+    <button onClick="{{ toggleTalk }}" class="alp-cta-desktop alp-talkbtn" style="{{ talkBtnStyle }}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9.5 9.5 0 0 1-3-.5L4.2 21l1.6-4.3a8.3 8.3 0 0 1-1.9-5.2A8.4 8.4 0 0 1 12.4 3a8.4 8.4 0 0 1 8.6 8.5z"></path></svg>
+      {{ t.navCta }}
+    </button>
+    <a href="/internal.html" data-internal-link="" class="alp-desktop-nav alp-loginbtn" style="{{ loginLinkStyle }}">{{ t.footer.login }}</a>
     <button onClick="{{ toggleNav }}" class="alp-burger" style="{{ burgerStyle }}" aria-label="Menu">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
     </button>
@@ -1363,17 +1370,17 @@ class Component extends DCLogic {
     // memberi jarak lega dari butir menu terakhir, Contact.
     const loginLinkStyle = 'display:inline-flex;align-items:center;text-decoration:none;'
       + 'font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;'
-      + 'padding:13px 26px;border-radius:30px;margin-left:48px;'  // 13, bukan 14: garis tepi 1px menambah tinggi
-      + 'border:1px solid ' + (onHero ? 'rgba(255,255,255,.80)' : '#D8CFC0') + ';'
-      // Putih di kedua keadaan, termasuk di atas foto hero, supaya terbaca
-      // sepasang dengan tombol merah "Let's Talk" di sebelahnya.
-      // Tulisannya ikut dipaku gelap: kalau mengikuti navColor, di atas hero
-      // warnanya terang dan jadi putih di atas putih.
-      + 'background:#fff;'
-      + 'color:#26221F;transition:background .2s,border-color .2s,color .2s;';
+      + 'padding:13px 26px;border-radius:30px;'  // 13, bukan 14: garis tepi 1px menambah tinggi
+      // Dua warna situs yang berbeda: "Let's Talk" merah #DD3B49, Login gelap
+      // #1E1714. Di atas foto hero yang gelap, tombol gelap bisa melebur, jadi
+      // di sana diberi garis tepi terang; saat digulir tepinya sewarna isinya
+      // sehingga tak terlihat tapi lebarnya tetap sama.
+      + 'border:1px solid ' + (onHero ? 'rgba(255,255,255,.55)' : '#1E1714') + ';'
+      + 'background:#1E1714;'
+      + 'color:#F4F2EC;';
 
     const searchBtnStyle = 'display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:'+navColor+';padding:4px;transition:color .2s;';
-    const talkBtnStyle = 'background:'+(onHero ? '#DD3B49' : '#DD3B49')+';color:#F4F2EC;padding:14px 31px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
+    const talkBtnStyle = 'display:inline-flex;align-items:center;gap:9px;margin-left:48px;background:#DD3B49;color:#F4F2EC;padding:14px 26px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
 
     // ----- search index -----
     const idx = [];
