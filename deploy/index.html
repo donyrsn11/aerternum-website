@@ -98,7 +98,7 @@
 <!-- ============ HEADER ============ -->
 <header style="{{ headerStyle }}">
   <div style="max-width:1320px;margin:0 auto;padding:8px 30px 0;height:112px;display:flex;align-items:center;gap:12px;">
-    <a href="#" onClick="{{ go }}" data-page="home" style="display:flex;align-items:center;text-decoration:none;flex-shrink:0;margin-right:auto;">
+    <a href="#" onClick="{{ go }}" data-page="home" style="display:flex;align-items:center;text-decoration:none;flex:1 1 0;min-width:0;">
       <sc-if value="{{ onHero }}" hint-placeholder-val="{{ true }}"><img src="assets/logo-white.png" alt="Aerternum Legal Partnership" style="height:68px;width:auto;display:block;"></sc-if>
       <sc-if value="{{ notOnHero }}" hint-placeholder-val="{{ false }}"><img src="assets/logo.png" alt="Aerternum Legal Partnership" style="height:68px;width:auto;display:block;"></sc-if>
     </a>
@@ -114,11 +114,13 @@
         </div>
       </sc-for>
     </nav>
-    <button onClick="{{ toggleTalk }}" class="alp-cta-desktop alp-talkbtn" style="{{ talkBtnStyle }}">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9.5 9.5 0 0 1-3-.5L4.2 21l1.6-4.3a8.3 8.3 0 0 1-1.9-5.2A8.4 8.4 0 0 1 12.4 3a8.4 8.4 0 0 1 8.6 8.5z"></path></svg>
-      {{ t.navCta }}
-    </button>
-    <a href="/internal.html" data-internal-link="" class="alp-desktop-nav alp-loginbtn" style="{{ loginLinkStyle }}">{{ t.footer.login }}</a>
+    <div class="alp-desktop-nav" style="flex:1 1 0;display:flex;align-items:center;justify-content:flex-end;gap:12px;">
+      <button onClick="{{ toggleTalk }}" class="alp-cta-desktop alp-talkbtn" style="{{ talkBtnStyle }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9.5 9.5 0 0 1-3-.5L4.2 21l1.6-4.3a8.3 8.3 0 0 1-1.9-5.2A8.4 8.4 0 0 1 12.4 3a8.4 8.4 0 0 1 8.6 8.5z"></path></svg>
+        {{ t.navCta }}
+      </button>
+      <a href="/internal.html" data-internal-link="" class="alp-loginbtn" style="{{ loginLinkStyle }}">{{ t.footer.login }}</a>
+    </div>
     <button onClick="{{ toggleNav }}" class="alp-burger" style="{{ burgerStyle }}" aria-label="Menu">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
     </button>
@@ -679,6 +681,11 @@
 </sc-if>
 
 <style>
+  /* Di layar desktop yang sempit, menu yang di tengah hampir menyentuh tombol.
+     Jarak antar butir menu dirapatkan supaya celahnya tetap lega. */
+  @media (max-width: 1280px){
+    header nav{ gap:22px !important; }
+  }
   @media (max-width: 1140px){
     /* Bar di layar kecil sedikit lebih pendek daripada versi layar lebar.
        WAJIB :first-child — anak langsung <header> bukan cuma bar, tapi juga
@@ -1313,7 +1320,12 @@ class Component extends DCLogic {
       : 'position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(221,59,73,.35);box-shadow:0 4px 24px rgba(14,36,54,.07);transition:background .3s,box-shadow .3s,border-color .3s;';
     const logoSrc = onHero ? 'assets/logo-white.png' : 'assets/logo.png';
     const navColor = onHero ? '#F4F2EC' : '#26221F';
-    const navLinkStyle = 'text-decoration:none;color:'+navColor+';font-size:16.5px;font-weight:500;letter-spacing:.01em;white-space:nowrap;background:none;border:none;cursor:pointer;font-family:inherit;transition:color .2s,border-color .2s;';
+    // Menu memakai Source Serif 4, font berkait yang sama dengan judul-judul
+    // besar di situs ini, supaya menu dan judul terbaca satu keluarga. Font
+    // ini sudah dimuat di <head>, jadi tidak ada unduhan tambahan.
+    // Ukurannya dinaikkan ke 17,5 px: huruf berkait terbaca lebih kecil
+    // daripada huruf tanpa kait pada ukuran angka yang sama.
+    const navLinkStyle = "text-decoration:none;color:"+navColor+";font-family:'Source Serif 4',Georgia,serif;font-size:17.5px;font-weight:500;letter-spacing:0;white-space:nowrap;background:none;border:none;cursor:pointer;transition:color .2s,border-color .2s;";
     // Butir induk ikut ditandai aktif kalau salah satu turunannya yang terbuka,
     // supaya Clients tetap bergaris bawah saat pengunjung membaca Law Insights.
     const subLinkStyle = 'display:block;padding:11px 14px;border-radius:5px;text-decoration:none;'
@@ -1379,7 +1391,7 @@ class Component extends DCLogic {
       + 'color:#26221F;';
 
     const searchBtnStyle = 'display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:'+navColor+';padding:4px;transition:color .2s;';
-    const talkBtnStyle = 'display:inline-flex;align-items:center;gap:9px;margin-left:48px;background:#DD3B49;color:#F4F2EC;padding:14px 26px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
+    const talkBtnStyle = 'display:inline-flex;align-items:center;gap:9px;background:#DD3B49;color:#F4F2EC;padding:14px 26px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
 
     // ----- search index -----
     const idx = [];
