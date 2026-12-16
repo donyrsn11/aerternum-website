@@ -1370,14 +1370,13 @@ class Component extends DCLogic {
     // memberi jarak lega dari butir menu terakhir, Contact.
     const loginLinkStyle = 'display:inline-flex;align-items:center;text-decoration:none;'
       + 'font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;'
-      + 'padding:13px 26px;border-radius:30px;'  // 13, bukan 14: garis tepi 1px menambah tinggi
-      // Dua warna situs yang berbeda: "Let's Talk" merah #DD3B49, Login gelap
-      // #1E1714. Di atas foto hero yang gelap, tombol gelap bisa melebur, jadi
-      // di sana diberi garis tepi terang; saat digulir tepinya sewarna isinya
-      // sehingga tak terlihat tapi lebarnya tetap sama.
-      + 'border:1px solid ' + (onHero ? 'rgba(255,255,255,.55)' : '#1E1714') + ';'
-      + 'background:#1E1714;'
-      + 'color:#F4F2EC;';
+      // Tanpa garis tepi sama sekali. Padding 14, bukan 13: dulu garis tepi 1px
+      // di atas dan di bawah ikut menambah tinggi, sekarang tidak ada.
+      + 'padding:14px 27px;border-radius:30px;border:none;'
+      // Putih polos, berpasangan dengan "Let's Talk" yang merah. Keduanya
+      // warna yang memang dipakai situs ini, dan berbeda satu sama lain.
+      + 'background:#fff;'
+      + 'color:#26221F;';
 
     const searchBtnStyle = 'display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:'+navColor+';padding:4px;transition:color .2s;';
     const talkBtnStyle = 'display:inline-flex;align-items:center;gap:9px;margin-left:48px;background:#DD3B49;color:#F4F2EC;padding:14px 26px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
