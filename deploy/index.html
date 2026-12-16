@@ -1328,8 +1328,11 @@ class Component extends DCLogic {
     const navLinkStyle = "text-decoration:none;color:"+navColor+";font-family:'Source Serif 4',Georgia,serif;font-size:17.5px;font-weight:500;letter-spacing:0;white-space:nowrap;background:none;border:none;cursor:pointer;transition:color .2s,border-color .2s;";
     // Butir induk ikut ditandai aktif kalau salah satu turunannya yang terbuka,
     // supaya Clients tetap bergaris bawah saat pengunjung membaca Law Insights.
-    const subLinkStyle = 'display:block;padding:11px 14px;border-radius:5px;text-decoration:none;'
-      + 'color:#26221F;font-size:15px;font-weight:500;white-space:nowrap;transition:background .18s,color .18s;';
+    // Butir turunan memakai huruf berkait yang sama dengan menu induknya,
+    // supaya menu dan isinya tidak terbaca sebagai dua gaya yang berbeda.
+    const subLinkStyle = "display:block;padding:11px 14px;border-radius:5px;text-decoration:none;"
+      + "font-family:'Source Serif 4',Georgia,serif;color:#26221F;font-size:16.5px;font-weight:500;"
+      + "white-space:nowrap;transition:background .18s,color .18s;";
     nav.forEach(it => {
       const active = it.page === page || it.children.some(c => c.page === page);
       it.activeClass = active ? 'alp-navlink-active' : '';
@@ -1381,17 +1384,17 @@ class Component extends DCLogic {
     // disamakan (47 px) supaya keduanya terbaca sebagai sepasang. margin-left
     // memberi jarak lega dari butir menu terakhir, Contact.
     const loginLinkStyle = 'display:inline-flex;align-items:center;text-decoration:none;'
-      + 'font-weight:700;font-size:15px;letter-spacing:.02em;white-space:nowrap;'
+      + "font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:16px;line-height:19px;letter-spacing:.01em;white-space:nowrap;"
       // Tanpa garis tepi sama sekali. Padding 14, bukan 13: dulu garis tepi 1px
       // di atas dan di bawah ikut menambah tinggi, sekarang tidak ada.
-      + 'padding:14px 27px;border-radius:30px;border:none;'
+      + 'padding:14px 24px;border-radius:30px;border:none;'
       // Putih polos, berpasangan dengan "Let's Talk" yang merah. Keduanya
       // warna yang memang dipakai situs ini, dan berbeda satu sama lain.
       + 'background:#fff;'
       + 'color:#26221F;';
 
     const searchBtnStyle = 'display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:'+navColor+';padding:4px;transition:color .2s;';
-    const talkBtnStyle = 'display:inline-flex;align-items:center;gap:9px;background:#DD3B49;color:#F4F2EC;padding:14px 26px;border-radius:30px;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit;letter-spacing:.02em;white-space:nowrap;transition:background .2s;';
+    const talkBtnStyle = 'display:inline-flex;align-items:center;gap:9px;background:#DD3B49;color:#F4F2EC;padding:14px 25px;border-radius:30px;font-weight:600;font-size:16px;line-height:19px;border:none;cursor:pointer;letter-spacing:.01em;white-space:nowrap;transition:background .2s;' + "font-family:'Source Serif 4',Georgia,serif;";
 
     // ----- search index -----
     const idx = [];
