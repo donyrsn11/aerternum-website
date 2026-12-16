@@ -34,6 +34,18 @@ export default async function handler(req, res) {
       ? 'siap (memakai SESSION_SECRET)'
       : 'siap (diturunkan dari token penyimpanan)';
 
+  // Jalan darurat password: dilaporkan ada/tidak saja, nilainya tidak pernah
+  // ditampilkan. Berguna untuk memastikan variabelnya benar-benar sampai ke
+  // deployment ini sebelum mencoba login.
+  const PANJANG_MINIMAL_PASSWORD = 12;
+  const resetDarurat = !ada('ADMIN_PASSWORD_RESET')
+    ? 'tidak dipasang'
+    : env.ADMIN_PASSWORD_RESET.length < PANJANG_MINIMAL_PASSWORD
+      ? `TERLALU PENDEK (minimal ${PANJANG_MINIMAL_PASSWORD} karakter)`
+      : !ada('ADMIN_EMAIL')
+        ? 'TERPASANG TAPI ADMIN_EMAIL KOSONG'
+        : 'terpasang (password akun ADMIN_EMAIL diganti saat deployment ini jalan)';
+
   // Pengiriman email hanya dipakai oleh fitur lupa password. Tanpa ini sisa
   // sistem tetap jalan, jadi statusnya dilaporkan terpisah dan tidak ikut
   // membuat seluruh pemeriksaan gagal.
@@ -76,6 +88,7 @@ export default async function handler(req, res) {
     sesi,
     penyimpanan,
     lupaPassword,
+    resetDarurat,
     akunSudahDibuat,
     langkahBerikutnya: langkah,
     catatan: 'Halaman ini tidak menampilkan nilai variabel apa pun.',

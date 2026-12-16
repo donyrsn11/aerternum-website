@@ -137,7 +137,10 @@ Aturan yang berlaku di bagian ini:
 - **Dokumen selalu `access: 'private'`.** Jangan pernah diubah ke `'public'` —
   isinya dokumen kepatuhan klien.
 - **Hash password tidak boleh keluar dari server.** Setiap respons yang memuat
-  data pengguna harus membuang field `hash` lebih dulu.
+  data pengguna harus melewati `tanpaRahasia()` di `deploy/lib/auth.js` — satu
+  pintu yang membuang `hash` dan `tandaReset`. Jangan membuang field rahasia
+  sendiri-sendiri di tiap berkas: menambah field rahasia baru kelak hanya perlu
+  satu baris di fungsi itu, dan tidak ada tempat yang terlewat.
 - **Identitas diambil dari cookie sesi, bukan dari isian di halaman.** Ini yang
   mencegah seseorang mengganti password milik orang lain. Pada jalur lupa
   password yang memang tanpa login, penggantinya adalah token: identitas
@@ -166,6 +169,7 @@ Aturan yang berlaku di bagian ini:
 | `SITUS_URL` | alamat situs, mis. `https://aerternum-legal.com` — dipakai menyusun tautan pemulihan |
 | `EMAIL_PENGIRIM` | opsional — alamat pengirim; bawaannya `Aerternum Legal Partnership <noreply@aerternum-legal.com>` |
 | `ADMIN_RECOVERY_EMAIL` | opsional — email pemulihan untuk akun `ADMIN_EMAIL`. Mengisi kolom yang **masih kosong**, tidak pernah menimpa yang sudah terisi. Hapus lagi setelah terpakai |
+| `ADMIN_PASSWORD_RESET` | opsional — jalan darurat: mengganti password akun `ADMIN_EMAIL` jadi nilai ini, minimal 12 karakter. Berlaku **sekali per nilai**; untuk dipakai lagi, isi nilai yang berbeda. Hapus setelah terpakai |
 
 Kalau login bermasalah, buka **`/api/health`** lebih dulu. Halaman itu
 menyebutkan bagian mana yang belum siap tanpa membocorkan nilai apa pun.
@@ -313,9 +317,13 @@ ulang" setiap sesi.
    Untuk akun yang terlanjur kosong dan pemiliknya sudah tidak bisa masuk,
    jalan keluarnya `ADMIN_RECOVERY_EMAIL` — lihat tabel variabel di atas.
    Akun awal tetap hanya dibuat sekali, saat daftar pengguna masih kosong;
-   setelah itu mengubah `ADMIN_PASSWORD` tidak berpengaruh. Jalan darurat
-   terakhir: hapus `system/users.json` lewat Manage Blobs di dashboard Vercel —
-   tapi itu menghapus **seluruh** pengguna.
+   setelah itu mengubah `ADMIN_PASSWORD` tidak berpengaruh.
+   Kalau pemegang `ADMIN_EMAIL` sendiri yang terkunci, pakai
+   `ADMIN_PASSWORD_RESET`: isi di Vercel, Redeploy, masuk dengan nilai itu,
+   lalu hapus variabelnya. Tidak ada pengguna yang dihapus.
+   Menghapus `system/users.json` lewat Manage Blobs tetap ada sebagai jalan
+   paling akhir — tapi itu menghapus **seluruh** pengguna, jadi dahulukan
+   `ADMIN_PASSWORD_RESET`.
 2. **`LKPM_YEAR` di `internal.html` harus diganti manual setiap awal tahun.**
    Satu angka, dan seluruh tanggal jatuh tempo ikut menyesuaikan. Sengaja
    tidak dibuat mengikuti jam komputer, karena data status di tabel masih

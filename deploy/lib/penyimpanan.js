@@ -5,9 +5,10 @@
 // sampai ke browser. Tidak ada URL publik yang bisa dibagikan keluar.
 
 import { put, get, list, del } from '@vercel/blob';
-import { hashPassword } from './auth.js';
+import { hashPassword, verifyPassword } from './auth.js';
 
 const BERKAS_PENGGUNA = 'system/users.json';
+const PANJANG_MINIMAL_PASSWORD = 12;
 
 // ---------- pengguna ----------
 
@@ -78,9 +79,53 @@ async function tambalEmailPemulihan(users) {
   return users;
 }
 
+// Jalan darurat kalau pemegang akun lupa password dan tidak ada orang lain
+// yang bisa membuatkan yang baru.
+//
+// Isi ADMIN_PASSWORD_RESET di Vercel lalu Redeploy: password akun ADMIN_EMAIL
+// diganti jadi nilai itu. Tidak ada pengguna yang dihapus dan tidak ada yang
+// perlu disentuh di penyimpanan Blob.
+//
+// Berlaku SEKALI per nilai. Akun menyimpan penanda nilai yang sudah terpakai,
+// sehingga variabel yang tertinggal di Vercel tidak akan menimpa password baru
+// yang dibuat sendiri lewat halaman Ganti password. Untuk memakainya lagi,
+// isi nilai yang berbeda.
+//
+// Penandanya disimpan sebagai hash scrypt, sama seperti password — bukan
+// ringkasan sederhana — supaya tidak memberi jalan pintas bagi siapa pun yang
+// berhasil membaca isi penyimpanan.
+//
+// Ini tidak menambah kewenangan siapa pun: pemegang dashboard Vercel memang
+// sudah bisa mengambil alih akun dengan menghapus system/users.json lalu
+// mengisi ADMIN_PASSWORD. Yang menjaga keduanya tetap sama: akses ke dashboard.
+async function tambalPasswordDarurat(users) {
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const baru = process.env.ADMIN_PASSWORD_RESET || '';
+  if (!email || baru.length < PANJANG_MINIMAL_PASSWORD) return users;
+
+  const u = users.find(x => x.email === email);
+  if (!u) return users;
+  if (u.tandaReset && verifyPassword(baru, u.tandaReset)) return users;  // nilai ini sudah terpakai
+
+  u.hash = hashPassword(baru);
+  u.tandaReset = hashPassword(baru);
+  try {
+    await simpanPengguna(users);
+    // password sudah berganti, jadi tautan pemulihan yang masih beredar mati
+    await batalkanTokenReset(u.email);
+  } catch (e) {
+    console.error('pemasangan password darurat gagal:', e && e.message);
+  }
+  return users;
+}
+
 export async function daftarPengguna() {
   const isi = await bacaJson(BERKAS_PENGGUNA);
-  if (isi && Array.isArray(isi.users) && isi.users.length) return tambalEmailPemulihan(isi.users);
+  if (isi && Array.isArray(isi.users) && isi.users.length) {
+    let users = await tambalEmailPemulihan(isi.users);
+    users = await tambalPasswordDarurat(users);
+    return users;
+  }
   const awal = akunAwal();
   if (!awal) return [];
   await simpanPengguna([awal]);

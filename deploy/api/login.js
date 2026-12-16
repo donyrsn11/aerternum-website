@@ -1,5 +1,5 @@
 // POST /api/login  { email, password }
-import { verifyPassword, buatSesi, cookieSesi, badan, sesiSiap } from '../lib/auth.js';
+import { verifyPassword, buatSesi, cookieSesi, badan, sesiSiap, tanpaRahasia } from '../lib/auth.js';
 import { daftarPengguna } from '../lib/penyimpanan.js';
 
 // Pesan yang menuntun ke halaman pemeriksaan, dipakai untuk kegagalan yang
@@ -26,8 +26,7 @@ export default async function handler(req, res) {
     }
 
     res.setHeader('Set-Cookie', cookieSesi(buatSesi(pengguna.email)));
-    const { hash, ...aman } = pengguna;
-    return res.status(200).json({ pengguna: aman });
+    return res.status(200).json({ pengguna: tanpaRahasia(pengguna) });
   } catch (e) {
     console.error('login gagal:', e);
     // Kegagalan menulis ke penyimpanan hampir selalu berarti token Blob belum

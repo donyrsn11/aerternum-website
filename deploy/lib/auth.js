@@ -150,14 +150,24 @@ function ambilCookie(req, nama) {
   return null;
 }
 
+// Buang semua field rahasia dari satu baris pengguna sebelum dikirim ke
+// browser. Satu pintu, supaya menambah field rahasia baru tidak lagi menuntut
+// orang mengingat setiap tempat yang membuangnya.
+//
+//   hash        : password, disimpan sebagai scrypt
+//   tandaReset  : penanda ADMIN_PASSWORD_RESET yang sudah terpakai, juga scrypt
+export function tanpaRahasia(pengguna) {
+  const { hash, tandaReset, ...aman } = pengguna;
+  return aman;
+}
+
 // Kembalikan data pengguna yang sedang login, atau null.
 export async function penggunaSaatIni(req, daftarPengguna) {
   const sesi = bacaSesi(ambilCookie(req, COOKIE));
   if (!sesi) return null;
   const pengguna = (await daftarPengguna()).find(u => u.email === sesi.email);
   if (!pengguna) return null;           // akun sudah dihapus -> sesi mati
-  const { hash, ...aman } = pengguna;   // hash tidak pernah keluar dari server
-  return aman;
+  return tanpaRahasia(pengguna);        // hash tidak pernah keluar dari server
 }
 
 // req.body pada fungsi Vercel bisa berupa objek yang sudah terurai, teks JSON,

@@ -9,7 +9,7 @@
 // Password acak hanya dikembalikan SEKALI, pada respons aksi yang membuatnya.
 // Setelah itu tidak tersimpan di mana pun selain sebagai hash.
 
-import { penggunaSaatIni, passwordAcak, badan } from '../lib/auth.js';
+import { penggunaSaatIni, passwordAcak, badan, tanpaRahasia } from '../lib/auth.js';
 import { daftarPengguna, tambahPengguna, hapusPengguna, ubahPassword, ubahProfil } from '../lib/penyimpanan.js';
 
 export default async function handler(req, res) {
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     if (!saya.kelolaPengguna) return res.status(403).json({ error: 'Tidak berwenang' });
 
     if (req.method === 'GET') {
-      const users = (await daftarPengguna()).map(({ hash, ...u }) => u);
+      const users = (await daftarPengguna()).map(tanpaRahasia);
       return res.status(200).json({ users });
     }
 
